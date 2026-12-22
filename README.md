@@ -72,3 +72,17 @@ One after the other they loop until all tests pass (or until five turns are spen
 - Writing where the audience shares the author's domain expertise and jargon is appropriate
 - First drafts that haven't been written yet (this is an editing loop, not a generation tool)
 
+---
+
+## Privacy
+
+The plugin is Markdown and JSON instructions only: no code, no hooks, no servers, no analytics, no network calls.
+
+| Question | Answer |
+|---|---|
+| What does the plugin collect or send to the maintainer? | Nothing |
+| What does the plugin save? | Nothing. It writes no files; the edited text is shown in the conversation |
+| Where does your text go? | To the agent you run it in, and to the editor and evaluator subagents that agent starts on the same service |
+| Who governs how it is processed and retained? | Your agent application and its model provider, under their own terms |
+
+Your agent may keep conversation history that includes the text you supplied; that is the application's behaviour, not the plugin's. The full policy is in [PRIVACY.md](./PRIVACY.md).
