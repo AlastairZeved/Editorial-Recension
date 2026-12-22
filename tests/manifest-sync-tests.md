@@ -47,7 +47,7 @@ Commands run from the repository root; "exit 0" / "exit 1" are expected shell ex
 
 **Test 2.2 — Generator-owned directories hold exactly what the generator emits**
 - **Run:** `--check` and `--validate` on a tree with an extra copy (`agents/`) inside `.agents/plugins/editorial-recension/`.
-- **Expected:** exit 1 from both modes with `expected exactly plugin.json + skills`.
+- **Expected:** exit 1 from both modes: `--check` reports `unexpected entries ['agents']`, `--validate` reports `expected exactly plugin.json`. Re-run 2026-12-22 after the symlink removal.
 
 **Test 2.3 — A generated manifest replaced by a symlink is rejected**
 - **Setup:** move `.claude-plugin/plugin.json` outside the repo, then symlink it back (contents byte-identical — this is the state a text comparison accepts).
@@ -59,9 +59,9 @@ Commands run from the repository root; "exit 0" / "exit 1" are expected shell ex
 - **Run:** `--write`
 - **Expected:** exit 1, `is a symlink and is never written through`, and **no file is created outside the repository** (asserted). Without this check the write follows the link and creates the file outside the repo.
 
-**Test 2.5 — Antigravity symlink integrity**
-- **Run:** `--check` with the `skills` symlink replaced by a real copy, then with the link deleted.
-- **Expected:** exit 1. Recorded 2026-09-14 (copy): `.agents/plugins/editorial-recension/skills: not a symlink to ../../../skills`. With the link deleted but the target directory missing, `--check` reports `dangling link`; `--validate` reports the missing `SKILL.md`.
+**Test 2.5 — No `skills` link or copy in the Antigravity wrapper**
+- **Run:** `--check` and `--validate` with a `skills -> ../../../skills` symlink restored in `.agents/plugins/editorial-recension/`, then with a real copy of `skills/` there.
+- **Expected:** exit 1 from both modes in both cases (`unexpected entries ['skills']` / `expected exactly plugin.json`), and `--write` does not recreate the link. Recorded 2026-12-22. Replaces the 2026-09-14 test that required the symlink: the link was removed because archives either carry it as a link climbing out of its folder or follow it and ship `SKILL.md` twice.
 
 **Test 2.6 — Read modes never write**
 - **Run:** hash every file in the tree, run the default mode, `--check`, `--validate`, `--check --validate` (also from an unrelated CWD with `--repo-root`), re-hash.
@@ -90,7 +90,7 @@ Commands run from the repository root; "exit 0" / "exit 1" are expected shell ex
 
 **Test 3.4 — No duplicated plugin content**
 - **Run:** `--validate`.
-- **Expected:** the Antigravity wrapper holds exactly `plugin.json` + the `skills` symlink, which resolves to `skills/<name>/SKILL.md`.
+- **Expected:** the Antigravity wrapper holds exactly `plugin.json`; `SKILL.md` exists once in the tree, under `skills/<name>/`.
 
 **Test 3.5 — Malformed trees report a message, never a traceback**
 - **Run:** for each case — `plugin.json` missing, invalid JSON, top-level array, non-UTF-8 bytes, `author` as a string, `name` as a number, `plugin.json` as a directory — run `--check`.
@@ -134,4 +134,4 @@ Commands run from the repository root; "exit 0" / "exit 1" are expected shell ex
 
 Run 2026-09-14. Routes NOT exercised here, because the client is not installed on the authoring machine: Codex CLI, GitHub Copilot CLI, VS Code, Cursor, Google Antigravity, OpenClaw. Their rows are documentation-verified only (see the Phase 0 table on issue #17); re-verify with the client itself before calling a route exercised. Claude Code is exercised end to end (Section 5) plus CI-side validation.
 
-Known limits, stated rather than hidden: the guard models the five generated manifests, the wrapper directory and one symlink — a client-visible artefact it does not enumerate can still be added in a PR that also edits the guard, which is why the guard lives in the same reviewed diff as the manifests. Windows symlink creation in `--write` (a privilege-dependent `os.symlink`) is untested on a real Windows host; the read path fails loudly with that hint.
+Known limits, stated rather than hidden: the guard models the five generated manifests and the wrapper directory — a client-visible artefact it does not enumerate can still be added in a PR that also edits the guard, which is why the guard lives in the same reviewed diff as the manifests.

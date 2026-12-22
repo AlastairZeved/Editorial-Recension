@@ -12,8 +12,12 @@ Generated files (never edit these by hand — run this script instead):
                                                    VS Code via chat.plugins.marketplaces
   .github/plugin/marketplace.json                  GitHub Copilot CLI marketplace
   .agents/plugins/marketplace.json                 Codex CLI repo marketplace
-  .agents/plugins/editorial-recension/plugin.json  Google Antigravity workspace plugin marker
-  .agents/plugins/editorial-recension/skills       symlink -> ../../../skills
+  .agents/plugins/editorial-recension/plugin.json  Google Antigravity plugin marker
+
+No symlink ships in this package. The Antigravity wrapper used to carry a `skills`
+link to ../../../skills; archive tools either keep it as a link whose target climbs
+out of its folder or follow it and ship SKILL.md twice, and plugin uploaders object
+to both. The wrapper is now the marker alone, and the guard rejects any other entry.
 
 Propagation contract: the six identity keys above travel to the client manifests;
 root-only keys (`keywords`, `extensions`) stay in the portable manifest. Codex
@@ -80,14 +84,13 @@ MARKETPLACE_SOURCE_PATH = "./"
 ANTIGRAVITY_SCHEMA = "https://antigravity.google/schemas/v1/plugin.json"
 
 ANTIGRAVITY_DIR = ".agents/plugins/editorial-recension"
-ANTIGRAVITY_SKILLS_LINK = "skills"
-ANTIGRAVITY_SKILLS_TARGET = "../../../skills"
 
 # Directories this script owns. Any other entry inside them is drift by definition.
 GENERATED_DIRS = {
     ".claude-plugin": ("plugin.json", "marketplace.json"),
     ".github/plugin": ("marketplace.json",),
     ".agents/plugins": ("marketplace.json", "editorial-recension"),
+    ANTIGRAVITY_DIR: ("plugin.json",),
 }
 
 # Client-visible artefacts that must never appear at the package root unnoticed:
@@ -299,21 +302,6 @@ def check_drift(repo_root: str, expected: dict[str, str]) -> list[str]:
         if actual != text.encode("utf-8"):
             problems.append(f"{rel}: drifted from plugin.json (run: python3 scripts/sync_manifests.py --write)")
 
-    link_path = os.path.join(repo_root, ANTIGRAVITY_DIR, ANTIGRAVITY_SKILLS_LINK)
-    if not os.path.islink(link_path):
-        problems.append(
-            f"{ANTIGRAVITY_DIR}/{ANTIGRAVITY_SKILLS_LINK}: not a symlink to {ANTIGRAVITY_SKILLS_TARGET} "
-            "(run: python3 scripts/sync_manifests.py --write; on Windows, enable core.symlinks)"
-        )
-    elif os.readlink(link_path) != ANTIGRAVITY_SKILLS_TARGET:
-        problems.append(
-            f"{ANTIGRAVITY_DIR}/{ANTIGRAVITY_SKILLS_LINK}: points at {os.readlink(link_path)}, "
-            f"expected {ANTIGRAVITY_SKILLS_TARGET}"
-        )
-    elif not os.path.isdir(link_path):
-        problems.append(
-            f"{ANTIGRAVITY_DIR}/{ANTIGRAVITY_SKILLS_LINK}: dangling link (target {ANTIGRAVITY_SKILLS_TARGET} missing)"
-        )
     return problems
 
 
@@ -501,16 +489,11 @@ def validate(repo_root: str, plugin: dict) -> list[str]:
         elif anti.get("name") != name:
             problems.append(f"{rel}: name {anti.get('name')!r} != plugin.json {name!r}")
 
-        link = path_of(f"{ANTIGRAVITY_DIR}/{ANTIGRAVITY_SKILLS_LINK}")
-        if not os.path.isdir(link):
-            problems.append(f"{ANTIGRAVITY_DIR}/{ANTIGRAVITY_SKILLS_LINK}: does not resolve to a directory")
-        elif not os.path.isfile(os.path.join(link, name, "SKILL.md")):
-            problems.append(f"{ANTIGRAVITY_DIR}/{ANTIGRAVITY_SKILLS_LINK}: missing {name}/SKILL.md")
-
         entries = sorted(os.listdir(path_of(ANTIGRAVITY_DIR)))
-        if entries != sorted(["plugin.json", ANTIGRAVITY_SKILLS_LINK]):
+        if entries != ["plugin.json"]:
             problems.append(
-                f"{ANTIGRAVITY_DIR}: expected exactly plugin.json + {ANTIGRAVITY_SKILLS_LINK}, found {entries}"
+                f"{ANTIGRAVITY_DIR}: expected exactly plugin.json (no skills link or copy: "
+                f"it duplicates the skill in archives), found {entries}"
             )
 
     return problems
@@ -542,26 +525,6 @@ def write_all(repo_root: str, expected: dict[str, str]) -> list[str]:
             fh.write(payload)
         written.append(rel)
 
-    link_dir = os.path.join(repo_root, ANTIGRAVITY_DIR)
-    link_path = os.path.join(link_dir, ANTIGRAVITY_SKILLS_LINK)
-    os.makedirs(link_dir, exist_ok=True)
-    if os.path.islink(link_path):
-        if os.readlink(link_path) != ANTIGRAVITY_SKILLS_TARGET:
-            os.remove(link_path)
-    if not os.path.islink(link_path):
-        if os.path.lexists(link_path):
-            guard_fail(
-                f"{ANTIGRAVITY_DIR}/{ANTIGRAVITY_SKILLS_LINK}: exists and is not a symlink; refusing to "
-                "overwrite. On Windows, clone with core.symlinks enabled."
-            )
-        try:
-            os.symlink(ANTIGRAVITY_SKILLS_TARGET, link_path)
-        except OSError as exc:
-            guard_fail(
-                f"{ANTIGRAVITY_DIR}/{ANTIGRAVITY_SKILLS_LINK}: cannot create symlink ({exc}); "
-                "on Windows, developer mode or core.symlinks is required"
-            )
-        written.append(f"{ANTIGRAVITY_DIR}/{ANTIGRAVITY_SKILLS_LINK} (symlink)")
     return written
 
 
