@@ -54,6 +54,10 @@ The plugin dispatches isolated subagents. On a client that cannot deploy subagen
 
 The plugin is Markdown and JSON instructions only: no code, no hooks, no servers, no analytics, no network calls. It collects nothing, sends nothing to the maintainer, and saves nothing. Your text is processed by the agent you run it in and by the two subagents that agent starts, under that application's and its model provider's own terms. Full policy: https://github.com/AlastairZeved/Editorial-Recension/blob/main/PRIVACY.md
 
+## Terms
+
+Free to use under the MIT License, with no added restrictions. Check the edited text before you rely on it: a PASS verdict covers readability, not factual accuracy. Full terms: https://github.com/AlastairZeved/Editorial-Recension/blob/main/TERMS.md
+
 ## License
 
 MIT. See `LICENSE`.
