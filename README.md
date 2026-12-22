@@ -86,7 +86,3 @@ The plugin is Markdown and JSON instructions only: no code, no hooks, no servers
 | Who governs how it is processed and retained? | Your agent application and its model provider, under their own terms |
 
 Your agent may keep conversation history that includes the text you supplied; that is the application's behaviour, not the plugin's. The full policy is in [PRIVACY.md](./PRIVACY.md).
-
-## Terms
-
-The plugin is free to use under the [MIT License](./LICENSE), and the terms add no restriction to it. Check the edited text before you rely on it: a PASS verdict covers readability, not factual accuracy. The full terms are in [TERMS.md](./TERMS.md).
