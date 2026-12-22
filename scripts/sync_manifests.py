@@ -12,12 +12,15 @@ Generated files (never edit these by hand — run this script instead):
                                                    VS Code via chat.plugins.marketplaces
   .github/plugin/marketplace.json                  GitHub Copilot CLI marketplace
   .agents/plugins/marketplace.json                 Codex CLI repo marketplace
-  .agents/plugins/editorial-recension/plugin.json  Google Antigravity plugin marker
 
-No symlink ships in this package. The Antigravity wrapper used to carry a `skills`
-link to ../../../skills; archive tools either keep it as a link whose target climbs
-out of its folder or follow it and ship SKILL.md twice, and plugin uploaders object
-to both. The wrapper is now the marker alone, and the guard rejects any other entry.
+Hand-made, not generated: .claude-plugin/icon.png, the plugin directory's listing
+icon (a 1024 px render of docs/icons/icon-plugin.svg). The guard allows it in the
+generator-owned directory but does not write or compare it.
+
+No Google Antigravity wrapper ships. It was a marker file plus a `skills` symlink
+to ../../../skills; archives either kept the link, whose target climbs out of its
+folder, or followed it and shipped SKILL.md twice, and the marker alone loads
+nothing. The guard rejects `.agents/plugins/editorial-recension` if it reappears.
 
 Propagation contract: the six identity keys above travel to the client manifests;
 root-only keys (`keywords`, `extensions`) stay in the portable manifest. Codex
@@ -78,19 +81,11 @@ CODEX_POLICY = {"installation": "AVAILABLE", "authentication": "ON_INSTALL"}
 # Claude/Copilot marketplace source: path relative to the marketplace root.
 MARKETPLACE_SOURCE_PATH = "./"
 
-# Google Antigravity plugin marker schema (antigravity.google/docs/cli/plugins/).
-# The vendor schema lists only name + description under additionalProperties:false,
-# while the vendor's own manifest example ships $schema — we follow the example.
-ANTIGRAVITY_SCHEMA = "https://antigravity.google/schemas/v1/plugin.json"
-
-ANTIGRAVITY_DIR = ".agents/plugins/editorial-recension"
-
 # Directories this script owns. Any other entry inside them is drift by definition.
 GENERATED_DIRS = {
-    ".claude-plugin": ("plugin.json", "marketplace.json"),
+    ".claude-plugin": ("plugin.json", "marketplace.json", "icon.png"),
     ".github/plugin": ("marketplace.json",),
-    ".agents/plugins": ("marketplace.json", "editorial-recension"),
-    ANTIGRAVITY_DIR: ("plugin.json",),
+    ".agents/plugins": ("marketplace.json",),
 }
 
 # Client-visible artefacts that must never appear at the package root unnoticed:
@@ -112,7 +107,6 @@ FORBIDDEN_ROOT_ARTEFACTS = (
 )
 
 KEBAB = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
-ANTIGRAVITY_NAME = re.compile(r"[a-zA-Z0-9-_]+")
 
 
 class GuardInputError(Exception):
@@ -264,18 +258,11 @@ def build_expected(plugin: dict) -> dict[str, str]:
         ],
     }
 
-    antigravity_plugin = {
-        "$schema": ANTIGRAVITY_SCHEMA,
-        "name": name,
-        "description": BLURB,
-    }
-
     return {
         ".claude-plugin/plugin.json": dump(claude_plugin),
         ".claude-plugin/marketplace.json": dump(claude_marketplace),
         ".github/plugin/marketplace.json": dump(copilot_marketplace),
         ".agents/plugins/marketplace.json": dump(codex_marketplace),
-        f"{ANTIGRAVITY_DIR}/plugin.json": dump(antigravity_plugin),
     }
 
 
@@ -469,32 +456,6 @@ def validate(repo_root: str, plugin: dict) -> list[str]:
                         "AVAILABLE/INSTALLED_BY_DEFAULT/NOT_AVAILABLE"
                     )
                 require_str(policy, "authentication", f"{label} policy", problems)
-
-    # --- Antigravity workspace plugin ------------------------------------
-    rel = f"{ANTIGRAVITY_DIR}/plugin.json"
-    anti = load_json(path_of(rel), rel, problems)
-    if anti is not None:
-        allowed = {"$schema", "name", "description"}
-        extra = set(anti) - allowed
-        if extra:
-            problems.append(
-                f"{rel}: unsupported keys {sorted(extra)} "
-                "(the Antigravity CLI schema sets additionalProperties: false)"
-            )
-        if anti.get("$schema") != ANTIGRAVITY_SCHEMA:
-            problems.append(f"{rel}: $schema must be {ANTIGRAVITY_SCHEMA}")
-        require_str(anti, "description", rel, problems)
-        if not isinstance(anti.get("name"), str) or not ANTIGRAVITY_NAME.fullmatch(anti.get("name", "")):
-            problems.append(f"{rel}: name must match ^[a-zA-Z0-9-_]+$")
-        elif anti.get("name") != name:
-            problems.append(f"{rel}: name {anti.get('name')!r} != plugin.json {name!r}")
-
-        entries = sorted(os.listdir(path_of(ANTIGRAVITY_DIR)))
-        if entries != ["plugin.json"]:
-            problems.append(
-                f"{ANTIGRAVITY_DIR}: expected exactly plugin.json (no skills link or copy: "
-                f"it duplicates the skill in archives), found {entries}"
-            )
 
     return problems
 
