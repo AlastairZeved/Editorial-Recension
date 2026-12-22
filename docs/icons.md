@@ -21,6 +21,12 @@ The plate is not a new invention: it is the video's own node treatment — raise
 
 ---
 
+## The package
+
+| Icon | File | Hue | Meaning |
+|---|---|---|---|
+| <img src="icon-plugin.svg" width="24" height="24" alt=""> | `icon-plugin.svg` | ember and verdict green | **The plugin** — the loop mark with each arc in its agent's hue: the editor's pass out (ember), the evaluator's return (green). The one mark that carries two hues, because it is the one mark that names both agents. Drawn full-bleed on slate `#16181d` so a listing can crop or mask it; `.claude-plugin/icon.png` is its 1024 px render. |
+
 ## Agents
 
 | Icon | File | Hue | Meaning |
