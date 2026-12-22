@@ -50,6 +50,10 @@ The Editor then edits the text in phases and hands its work to the Evaluator. Th
 
 The plugin dispatches isolated subagents. On a client that cannot deploy subagents, or that does not load the files in `agents/`, the skill falls back to building the two agents from its own instructions; check after install that both agents are available.
 
+## Privacy
+
+The plugin is Markdown and JSON instructions only: no code, no hooks, no servers, no analytics, no network calls. It collects nothing, sends nothing to the maintainer, and saves nothing. Your text is processed by the agent you run it in and by the two subagents that agent starts, under that application's and its model provider's own terms. Full policy: https://github.com/AlastairZeved/Editorial-Recension/blob/main/PRIVACY.md
+
 ## License
 
 MIT. See `LICENSE`.
