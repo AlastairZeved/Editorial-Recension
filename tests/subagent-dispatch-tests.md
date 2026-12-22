@@ -1,6 +1,8 @@
 # Subagent Dispatch — Test Scenarios
 
 **Skill under test:** `skills/editorial-recension/SKILL.md` (Steps 5–7), `agents/editor.md`, `agents/evaluator.md` (loaded via Claude Code's default `agents/` discovery), `.claude-plugin/marketplace.json` (Claude install route), root `plugin.json` (Agent Plugins 1.0.0)
+
+> **Path note, 2026-12-22:** this record predates the move of the plugin into `plugin/`. Every `skills/`, `agents/`, `plugin.json` and `.claude-plugin/plugin.json` path below now sits under `plugin/`; the marketplaces stay at the repository root. The runs were not repeated after the move, apart from the install and agent-registration check recorded in `manifest-sync-tests.md`.
 **What this file is:** Manually verifiable acceptance criteria for subagent registration and the isolated dispatch flow. Not an automated test runner — these are reference scenarios for manual verification during development and review.
 
 ---
