@@ -61,4 +61,7 @@ jobs:
         run: claude plugin validate . --strict
 
       - name: Validate the plugin manifest
-        run: claude plugin validate .claude-plugin/plugin.json --strict
+        run: claude plugin validate plugin/.claude-plugin/plugin.json --strict
+
+      - name: Validate the plugin folder as it is submitted
+        run: claude plugin validate plugin --strict

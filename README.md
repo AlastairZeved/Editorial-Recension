@@ -13,7 +13,7 @@ An agent plugin built for editing prose down to the knowledge level of the reade
 
 ## Install
 
-The repository root *is* the plugin — `plugin.json` plus `skills/`, `agents/` and `schemata/`. Every client gets a small manifest that points at that root, so no plugin content is duplicated anywhere.
+The plugin is the [`plugin/`](./plugin) folder — `plugin.json` plus `skills/`, `agents/` and `schemata/` — and nothing else in the repository is installed. Every client gets a small manifest that points at that folder, so no plugin content is duplicated anywhere. The folder stands alone because plugin directories accept only Markdown, JSON and small images; the documentation media, tests and tooling stay outside it.
 
 | Client | Install | Manifest it reads |
 |---|---|---|
@@ -21,22 +21,22 @@ The repository root *is* the plugin — `plugin.json` plus `skills/`, `agents/` 
 | **Codex CLI** | `codex plugin marketplace add AlastairZeved/Editorial-Recension`, then install Editorial Recension from the Plugins Directory | `.agents/plugins/marketplace.json` |
 | **GitHub Copilot CLI** | `copilot plugin marketplace add AlastairZeved/Editorial-Recension` then `copilot plugin install editorial-recension@editorial-recension` | `.github/plugin/marketplace.json` |
 | **VS Code** | Command Palette → *Chat: Install Plugin From Source* → the repository URL, or register the repository in `chat.plugins.marketplaces` and install from `@agentPlugins` in the Extensions view | `.claude-plugin/marketplace.json` |
-| **Cursor** | Clone, then *Customize* in the sidebar → Editorial Recension → *Install*. For development, symlink the clone into `~/.cursor/plugins/local/`. Cursor loads Agent Plugins packages unchanged, so no Cursor manifest ships here | root `plugin.json` |
-| **Hermes Agent** | `hermes plugins install AlastairZeved/Editorial-Recension --enable` (repeat with `hermes --profile <name> … --enable` per profile) | root `plugin.json` |
-| **Anything else** | Clone the repository into the agent's skill/plugin directory; anything that reads `SKILL.md` picks up `skills/editorial-recension/SKILL.md` | root `plugin.json` |
+| **Cursor** | Clone, then *Customize* in the sidebar → Editorial Recension → *Install*. For development, symlink the clone's `plugin/` folder into `~/.cursor/plugins/local/` as `editorial-recension`. Cursor loads Agent Plugins packages unchanged, so no Cursor manifest ships here | `plugin/plugin.json` |
+| **Hermes Agent** | `hermes plugins install AlastairZeved/Editorial-Recension/plugin --enable` (repeat with `hermes --profile <name> … --enable` per profile) | `plugin/plugin.json` |
+| **Anything else** | Clone the repository and copy or link its `plugin/` folder into the agent's skill/plugin directory; anything that reads `SKILL.md` picks up `skills/editorial-recension/SKILL.md` inside it | `plugin/plugin.json` |
 
-Each route was checked against that vendor's own documentation on 2026-09-14 (the verification table lives in issue #17). Google Antigravity is not a supported route: its workspace wrapper depended on a symlink to `skills/` that zip archives and plugin uploaders either reject or follow into a duplicate skill, so the wrapper was removed. Hermes Agent was additionally checked on 2026-09-18, against its docs and a live end-to-end run: the CLI ingests root `plugin.json` as a portable Agent Plugins package and registers the skill as `agent-plugin-editorial-recension-0d1aeec2:editorial-recension`; it does not ingest `agents/` natively, so the skill dispatches the editor and evaluator itself as isolated subagents using the agent files as their definitions (the fallback path described in the caveat above).
+Each route was checked against that vendor's own documentation on 2026-09-14 (the verification table lives in issue #17). Google Antigravity is not a supported route: its workspace wrapper depended on a symlink to `skills/` that zip archives and plugin uploaders either reject or follow into a duplicate skill, so the wrapper was removed. Hermes Agent was additionally checked on 2026-09-18, against its docs and a live end-to-end run: the CLI ingests `plugin.json` as a portable Agent Plugins package and registers the skill as `agent-plugin-editorial-recension-0d1aeec2:editorial-recension`; it does not ingest `agents/` natively, so the skill dispatches the editor and evaluator itself as isolated subagents using the agent files as their definitions (the fallback path described in the caveat above). The plugin moved from the repository root into `plugin/` on 2026-12-22; after that move only the Claude Code route was re-run. The Hermes command above follows the `owner/repo/subfolder` form in Hermes's own installer source, and the Cursor and Codex routes follow from the manifests now pointing at `./plugin`; none of the three was exercised on its client.
 
 ### Keeping the manifests in sync
 
-`plugin.json` at the repository root is the single source of truth for name, version, description, author, repository and license. Every client manifest is generated from it:
+`plugin/plugin.json` is the single source of truth for name, version, description, author, repository and license. Every client manifest is generated from it:
 
 ```sh
 python3 scripts/sync_manifests.py --write   # rewrite the client manifests from plugin.json
 python3 scripts/sync_manifests.py           # drift check + structural validation, no writes
 ```
 
-Bump the version in `plugin.json` only. CI runs the same script on every push and pull request — tree surface, drift and per-harness fields — re-runs `--write` and fails if that changes anything, tracked or untracked, and runs `claude plugin validate . --strict`.
+Bump the version in `plugin/plugin.json` only. CI runs the same script on every push and pull request — tree surface, drift and per-harness fields — re-runs `--write` and fails if that changes anything, tracked or untracked, and runs `claude plugin validate . --strict`. The same script holds `plugin/` to a plugin directory's submission limits: Markdown, JSON and PNG only, no file over 256 KiB, no symlinks.
 
 ---
 
