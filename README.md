@@ -54,6 +54,8 @@ The plugin is the [`plugin/`](https://github.com/AlastairZeved/Editorial-Recensi
 | Hermes Agent | `hermes plugins install AlastairZeved/Editorial-Recension/plugin --enable` (repeat with `hermes --profile <name> … --enable` per profile) | `plugin/plugin.json` |
 | Anything else | Clone the repository and copy or link its `plugin/` folder into the agent's skill/plugin directory; anything that reads `SKILL.md` picks up `skills/editorial-recension/SKILL.md` inside it | `plugin/plugin.json` |
 
+Route verification: all routes were checked against vendor docs on 2026-09-14 (issue #17) and Hermes Agent additionally on 2026-09-18, but after the 2026-12-22 move into `plugin/` only the Claude Code route was re-run; the Codex, Cursor and Hermes paths are documented but unexercised on their clients.
+
 ## How to Use
 
 1. Invoke the skill and a 3-question intake begins: who the target reader is, what the reader should be able to do or understand after reading, and what text is being edited. If the answers you provide are too vague, the agent will not accept it and try to help refine the scope.
@@ -64,6 +66,8 @@ The plugin is the [`plugin/`](https://github.com/AlastairZeved/Editorial-Recensi
 
 - If each agent takes three turns and there is no reduction in test failures, the agent will alert the user and ask before continuing.
 - If each agent takes five turns and the text still fails, the best output and the fail points are presented.
+
+The plugin is Markdown and JSON instructions only: no code, no hooks, no servers, no analytics, no network calls; it collects and saves nothing. See [PRIVACY.md](./PRIVACY.md).
 
 ## License
 
