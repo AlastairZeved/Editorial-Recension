@@ -26,13 +26,7 @@ Then back to the Editor. They loop until all tests pass, or 5 turns each. Two ci
 - After 3 turns with no reduction in failures, it stops and asks you.
 - At 5 turns, it presents the best output and the fail points.
 
-## Notes of Interest
-
-- No code, no hooks, no network, no files written — the edited text is shown in the conversation.
-- The subagent dependency is a real portability limit: Codex/Cursor/Hermes paths are documented, but several are unexercised since the 2026-12-22 move into `plugin/`.
-- CI does a manifest-drift check from `plugin.json` as single source of truth.
-
-## AI-agent value-add
+## Agent Value-Add
 
 A concrete, working example of the maker/checker split with a measurable termination condition — rare even in agent-framework circles, where the loop usually ends "when the model says it looks good." The blind evaluation step is the transferable technique, not the prose domain.
 
