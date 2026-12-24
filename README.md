@@ -3,15 +3,8 @@
 [![Standard Readme](https://img.shields.io/badge/standard--readme-fde047.svg)](https://github.com/RichardLitt/standard-readme)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
 [![Agent Plugins 1.0.0](https://img.shields.io/badge/Agent%20Plugins-1.0.0-059669.svg)](https://github.com/agentplugins/agent-plugins-spec)
-[![Showcase](https://img.shields.io/badge/showcase-2%3A21-d96c3f.svg)](https://github.com/AlastairZeved/Editorial-Recension/releases/tag/v6-showcase)
 
 A two-agent editing loop that rewrites prose until readers without the author's expertise can follow it.
-
-<p align="center">
-<video src="https://github.com/user-attachments/assets/5faf8217-02eb-473a-bcc3-64ab35563ca7" controls preload="metadata"></video>
-</p>
-
-<p align="center"><sub>2:21 — the two agents, the loop, and a full recension pass &nbsp;&middot;&nbsp; press play (GitHub starts the player muted — unmute for the narration)</sub></p>
 
 ---
 
@@ -124,7 +117,7 @@ The two agents loop until all tests pass, or 5 turns each. Two circuit breakers 
 - **No code, no hooks, no network, no files written** — the edited text is shown in the conversation. See [Privacy](#privacy) and [`PRIVACY.md`](./PRIVACY.md).
 - **Subagent dependency is a real portability limit.** Codex, Cursor, and Hermes paths are documented, but several are unexercised since the 2026-12-22 move into `plugin/`.
 - **Manifest drift is a build failure.** `plugin/plugin.json` is the single source of truth; CI checks that every generated client manifest matches it.
-- **Design is not invented here.** The documentation's palette, grain, vignette, and icon family come from the showcase film; see [`docs/design-notes.md`](./docs/design-notes.md) and [`docs/icons.md`](./docs/icons.md).
+- **Design is not invented here.** The documentation's palette, grain, vignette, and icon family come from the project's design system; see [`docs/design-notes.md`](./docs/design-notes.md) and [`docs/icons.md`](./docs/icons.md).
 
 | Verification | What was checked | When |
 |---|---|---|
